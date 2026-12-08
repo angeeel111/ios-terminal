@@ -1,0 +1,31 @@
+# Term.ipa on a macOS runner (Xcode's clang and SDK), kept as the run's artifact: on every push, and by hand.
+# A tag v<version> (v0.2) also publishes it on the Releases page as Term-<version>.ipa.
+name: build
+on:
+  workflow_dispatch:
+  push:
+permissions:
+  contents: write
+jobs:
+  ipa:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Term-ipa
+          path: build/Term.ipa
+      - name: release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=${GITHUB_REF_NAME#v}
+          cp build/Term.ipa "build/Term-$v.ipa"
+          # (a release that is there already -- the tag pushed again -- gets the new file in place of the old one)
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "build/Term-$v.ipa" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "build/Term-$v.ipa" --title "Term $v" --notes "Not signed by Apple: for the Redmi K40 / POCO F3 iOS port (https://github.com/xiongnemo/hakios-alioth), which installs apps without Apple's signature and lets an app start programs."
+          fi

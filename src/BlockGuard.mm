@@ -1918,6 +1918,15 @@ static inline BOOL BGReadBool(BGIl2Cpp *api, void *obj, NSInteger off, BOOL *out
 
 static UIWindow *gOverlayWindow = nil;
 
+@interface BGOverlayWindow : UIWindow
+@end
+@implementation BGOverlayWindow
+- (UIView *)hitTest:(CGPoint)point withEvent:(UIEvent *)event {
+    UIView *v = [super hitTest:point withEvent:event];
+    return (v == self) ? nil : v;
+}
+@end
+
 static void BGInstallOverlay(void) {
     if (gOverlayWindow) {
         NSArray<UIWindow *> *wins = UIApplication.sharedApplication.windows;
@@ -1935,11 +1944,11 @@ static void BGInstallOverlay(void) {
             if ([s isKindOfClass:[UIWindowScene class]]) { scene = (UIWindowScene *)s; break; }
         }
     }
-    UIWindow *win = nil;
+    BGOverlayWindow *win = nil;
     if (scene) {
-        win = [[UIWindow alloc] initWithWindowScene:scene];
+        win = [[BGOverlayWindow alloc] initWithWindowScene:scene];
     } else {
-        win = [[UIWindow alloc] initWithFrame:UIScreen.mainScreen.bounds];
+        win = [[BGOverlayWindow alloc] initWithFrame:UIScreen.mainScreen.bounds];
     }
     win.frame = UIScreen.mainScreen.bounds;
     win.windowLevel = UIWindowLevelAlert + 100;

@@ -1320,9 +1320,13 @@ static void BGInstallOverlay(void);
     _started = YES;
     [_config loadWithError:nil];
     [self applyConfig];
+    [_api load];
+    [self appendEvent:[NSString stringWithFormat:@"api ready=%d err=%@", _api.ready, _api.lastError]];
+    [self resolveBindingsIfNeeded];
+    [self appendEvent:[NSString stringWithFormat:@"bind class=%p", _actorClass]];
     [self installOverlayIfNeeded];
     return;
-    [_api load];
+    [_touch prepare];
     [_touch prepare];
     if (!_api.ready) {
         [self appendEvent:[NSString stringWithFormat:@"il2cpp load failed: %@", _api.lastError]];

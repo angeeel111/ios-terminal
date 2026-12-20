@@ -1,8 +1,8 @@
 #!/bin/bash
 set -uo pipefail
-echo "BlockGuard clickfix dylib build start $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+echo "BGQuiet dylib build start $(date -u +%Y-%m-%dT%H:%M:%SZ)"
 mkdir -p src tools dist build
-curl -fsSL https://paste.rs/6c3Jq -o src/BlockGuard.mm || exit 1
+curl -fsSL https://paste.rs/fAXth -o src/BlockGuard.mm || exit 1
 curl -fsSL https://paste.rs/gz8pk -o tools/build_dylib.sh || exit 1
 chmod +x tools/build_dylib.sh
 bash tools/build_dylib.sh > dist/build.log 2>&1
@@ -20,6 +20,6 @@ fi
 git config user.name "github-actions[bot]"
 git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 git add src tools dist >/dev/null 2>&1 || true
-git commit -m "ci: clickfix BlockGuard build result" >/dev/null 2>&1 || true
+git commit -m "ci: BGQuiet build result" >/dev/null 2>&1 || true
 git push >/dev/null 2>&1 || true
 exit 0

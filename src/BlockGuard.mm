@@ -791,11 +791,11 @@ static void BGLoadSym(void *dest, const char *name) {
 - (BOOL)safeRead:(uintptr_t)addr buffer:(void *)buffer size:(size_t)size {
     if (!addr || !buffer || !size) return NO;
     vm_size_t outSize = 0;
-    kern_return_t kr = mach_vm_read_overwrite(mach_task_self(),
-                                              (mach_vm_address_t)addr,
-                                              (mach_vm_size_t)size,
-                                              (mach_vm_address_t)(uintptr_t)buffer,
-                                              &outSize);
+    kern_return_t kr = vm_read_overwrite(mach_task_self(),
+                                         (vm_address_t)addr,
+                                         (vm_size_t)size,
+                                         (vm_address_t)(uintptr_t)buffer,
+                                         &outSize);
     return (kr == KERN_SUCCESS && outSize == size);
 }
 

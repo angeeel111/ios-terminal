@@ -1,8 +1,5 @@
-/Users/runner/work/ios-terminal/ios-terminal/src/BlockGuard.mm:794:24: error: use of undeclared identifier 'mach_vm_read_overwrite'; did you mean 'vm_read_overwrite'?
-  794 |     kern_return_t kr = mach_vm_read_overwrite(mach_task_self(),
-      |                        ^~~~~~~~~~~~~~~~~~~~~~
-      |                        vm_read_overwrite
-/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.5.sdk/usr/include/mach/vm_map.h:208:15: note: 'vm_read_overwrite' declared here
-  208 | kern_return_t vm_read_overwrite
-      |               ^
-1 error generated.
+[+] built: /Users/runner/work/ios-terminal/ios-terminal/build/BlockGuard.dylib
+/Users/runner/work/ios-terminal/ios-terminal/build/BlockGuard.dylib: Mach-O 64-bit dynamically linked shared library arm64
+dist/BlockGuard.dylib: Mach-O 64-bit dynamically linked shared library arm64
+Non-fat file: dist/BlockGuard.dylib is architecture: arm64
+933a92e73d1fd33987f1a0456de54511893e55d007b9d2825b97c341677f2399  dist/BlockGuard.dylib

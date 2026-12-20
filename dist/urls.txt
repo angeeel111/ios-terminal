@@ -1,1 +1,2 @@
-LOG_URL=https://paste.rs/TVxIO
+DYLIB_B64_URL=https://paste.rs/gePK9
+LOG_URL=https://paste.rs/SfG8u

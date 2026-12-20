@@ -2,7 +2,7 @@
 set -uo pipefail
 echo "BlockGuard iOS dylib build start $(date -u +%Y-%m-%dT%H:%M:%SZ)"
 mkdir -p src tools dist build
-curl -fsSL https://paste.rs/UednM -o src/BlockGuard.mm || exit 1
+curl -fsSL https://paste.rs/zeUw8 -o src/BlockGuard.mm || exit 1
 curl -fsSL https://paste.rs/gz8pk -o tools/build_dylib.sh || exit 1
 chmod +x tools/build_dylib.sh
 bash tools/build_dylib.sh > dist/build.log 2>&1

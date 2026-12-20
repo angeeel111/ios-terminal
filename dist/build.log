@@ -1,4 +1,4 @@
 [+] built: /Users/runner/work/ios-terminal/ios-terminal/build/BlockGuard.dylib
 /Users/runner/work/ios-terminal/ios-terminal/build/BlockGuard.dylib: Mach-O 64-bit dynamically linked shared library arm64
 dist/BlockGuard.dylib: Mach-O 64-bit dynamically linked shared library arm64
-270823395e3eee1cd610c83a831998bb331a33d646712b310b576b3c5256c7ba  dist/BlockGuard.dylib
+41f076f1b8d6c218be36bb42784a056e11249910b5e392e4c877619a6f2d678b  dist/BlockGuard.dylib

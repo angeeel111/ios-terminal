@@ -1228,6 +1228,7 @@ static void BGInstallOverlay(void);
 - (void)dumpIl2CppWithCompletion:(void (^)(NSString *message))completion;
 - (void)testTap;
 - (void)resetTaps;
+- (void)probeIl2cpp;
 @end
 
 @interface BGGame () {
@@ -1322,10 +1323,9 @@ static void BGInstallOverlay(void);
     [self applyConfig];
     [_api load];
     [self appendEvent:[NSString stringWithFormat:@"api ready=%d err=%@", _api.ready, _api.lastError]];
-    [self resolveBindingsIfNeeded];
-    [self appendEvent:[NSString stringWithFormat:@"bind class=%p", _actorClass]];
     [self installOverlayIfNeeded];
     return;
+    [_api load];
     [_touch prepare];
     [_touch prepare];
     if (!_api.ready) {
@@ -1675,6 +1675,12 @@ static inline BOOL BGReadBool(BGIl2Cpp *api, void *obj, NSInteger off, BOOL *out
                (unsigned long)_config.rules.count, action, dist, _lastEvent ?: @""];
 }
 
+- (void)probeIl2cpp {
+    [self appendEvent:[NSString stringWithFormat:@"probe start class=%@ ns=%@", _config.bindings.actorClass, _config.bindings.actorNamespace]];
+    void *klass = [_api findClassWithName:_config.bindings.actorClass namespace:_config.bindings.actorNamespace assembly:_config.bindings.actorAssembly];
+    [self appendEvent:[NSString stringWithFormat:@"probe done class=%p", klass]];
+}
+
 - (void)dumpIl2CppWithCompletion:(void (^)(NSString *message))completion {
     NSString *path = [BGDataDir() stringByAppendingPathComponent:@"il2cpp_dump.txt"];
     [_api dumpToPath:path filters:_config.bindings.dumpFilters completion:^(NSUInteger count, NSString *message) {
@@ -1893,10 +1899,8 @@ static inline BOOL BGReadBool(BGIl2Cpp *api, void *obj, NSInteger off, BOOL *out
 }
 
 - (void)onDump {
-    self.statusLabel.text = @"dumping il2cpp ...";
-    [BGGame.shared dumpIl2CppWithCompletion:^(NSString *message) {
-        self.statusLabel.text = message;
-    }];
+    [BGGame.shared probeIl2cpp];
+    self.statusLabel.text = [NSString stringWithFormat:@"%@\n%@", BGGame.shared.statusText, BGGame.shared.logText];
 }
 
 - (void)onTestTap {

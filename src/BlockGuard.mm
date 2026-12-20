@@ -94,6 +94,7 @@ static NSString *BGDataDir(void) {
 @property (nonatomic, copy) NSString *targetField;
 @property (nonatomic, strong) NSDictionary<NSString *, BGActionPoint *> *buttons;
 @property (nonatomic, assign) NSInteger refreshMs;
+@property (nonatomic, assign) NSInteger startupDelayMs;
 @property (nonatomic, assign) BOOL onlyNearestTarget;
 @property (nonatomic, assign) NSInteger maxTargets;
 @property (nonatomic, assign) CGFloat coordinateScale;
@@ -172,6 +173,7 @@ static NSString *BGDefaultBindingsJSON(void) {
     "ex": {"x": 0.91, "y": 0.47},
     "interrupt": {"x": 0.73, "y": 0.86}
   },
+  "startup_delay_ms": 12000,
   "refresh_ms": 150,
   "only_nearest_target": true,
   "max_targets": 1,
@@ -325,6 +327,7 @@ static NSString *BGDefaultBindingsJSON(void) {
         if (p) buttons[key] = p;
     }
     b.buttons = buttons;
+    b.startupDelayMs = d[@"startup_delay_ms"] != nil ? [d[@"startup_delay_ms"] integerValue] : 12000;
     b.refreshMs = [d[@"refresh_ms"] integerValue] ?: 150;
     b.onlyNearestTarget = d[@"only_nearest_target"] ? [d[@"only_nearest_target"] boolValue] : YES;
     b.maxTargets = [d[@"max_targets"] integerValue] ?: 1;
@@ -357,6 +360,7 @@ static NSString *BGDefaultBindingsJSON(void) {
     b.debugLog = NO;
     b.logToFile = NO;
     b.refreshMs = 150;
+    b.startupDelayMs = 12000;
     b.onlyNearestTarget = YES;
     b.maxTargets = 1;
     b.coordinateScale = 1.0;
@@ -1228,7 +1232,6 @@ static void BGInstallOverlay(void);
 - (void)dumpIl2CppWithCompletion:(void (^)(NSString *message))completion;
 - (void)testTap;
 - (void)resetTaps;
-- (void)probeIl2cpp;
 @end
 
 @interface BGGame () {
@@ -1248,6 +1251,7 @@ static void BGInstallOverlay(void);
     double _lastScanMs;
     double _lastStatusMs;
     double _lastBindAttemptMs;
+    double _startedAtMs;
     BOOL _missingLogged;
     BOOL _touchActive;
     void *_touchActor;
@@ -1319,14 +1323,10 @@ static void BGInstallOverlay(void);
 - (void)start {
     if (_started) return;
     _started = YES;
+    _startedAtMs = BGNowMs();
     [_config loadWithError:nil];
     [self applyConfig];
     [_api load];
-    [self appendEvent:[NSString stringWithFormat:@"api ready=%d err=%@", _api.ready, _api.lastError]];
-    [self installOverlayIfNeeded];
-    return;
-    [_api load];
-    [_touch prepare];
     [_touch prepare];
     if (!_api.ready) {
         [self appendEvent:[NSString stringWithFormat:@"il2cpp load failed: %@", _api.lastError]];
@@ -1495,6 +1495,10 @@ static inline BOOL BGReadBool(BGIl2Cpp *api, void *obj, NSInteger off, BOOL *out
     }
     if (!self.autoDefense) {
         [self updateStatusWithActors:(int)_actorObjs.size() local:NO targetAction:0 dist:0 now:now];
+        return;
+    }
+    if (now - _startedAtMs < _config.bindings.startupDelayMs) {
+        [self updateStatusWithActors:0 local:NO targetAction:0 dist:0 now:now];
         return;
     }
     [self scanActorsIfNeeded:now];
@@ -1673,12 +1677,6 @@ static inline BOOL BGReadBool(BGIl2Cpp *api, void *obj, NSInteger off, BOOL *out
                _api.ready ? @"ok" : @"fail", _touch.modeDescription,
                _config.bindings.actorClass ?: @"?", actors, local ? @"yes" : @"no",
                (unsigned long)_config.rules.count, action, dist, _lastEvent ?: @""];
-}
-
-- (void)probeIl2cpp {
-    [self appendEvent:[NSString stringWithFormat:@"probe start class=%@ ns=%@", _config.bindings.actorClass, _config.bindings.actorNamespace]];
-    void *klass = [_api findClassWithName:_config.bindings.actorClass namespace:_config.bindings.actorNamespace assembly:_config.bindings.actorAssembly];
-    [self appendEvent:[NSString stringWithFormat:@"probe done class=%p", klass]];
 }
 
 - (void)dumpIl2CppWithCompletion:(void (^)(NSString *message))completion {
@@ -1899,8 +1897,10 @@ static inline BOOL BGReadBool(BGIl2Cpp *api, void *obj, NSInteger off, BOOL *out
 }
 
 - (void)onDump {
-    [BGGame.shared probeIl2cpp];
-    self.statusLabel.text = [NSString stringWithFormat:@"%@\n%@", BGGame.shared.statusText, BGGame.shared.logText];
+    self.statusLabel.text = @"dumping il2cpp ...";
+    [BGGame.shared dumpIl2CppWithCompletion:^(NSString *message) {
+        self.statusLabel.text = message;
+    }];
 }
 
 - (void)onTestTap {
